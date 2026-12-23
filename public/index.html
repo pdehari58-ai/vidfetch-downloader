@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6366f1" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>VidFetch — Multi-Platform Video Downloader</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">VidFetch</span>
+          <span class="brand-tag">Universal Video &amp; Audio Saver</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="installAppBtn" class="install-btn hidden">
+          Install App
+        </button>
+        <div id="engineStatus" class="status-pill status-checking" title="Backend yt-dlp & ffmpeg status">
+          <span class="status-dot"></span>
+          <span class="status-text">Checking engine…</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero">
+      <h1>Download Videos from <span class="gradient-text">Every Platform</span></h1>
+      <p class="hero-sub">
+        Paste any public video link from Instagram, Facebook, X (Twitter), Pinterest, YouTube, TikTok, or 1000+ other sites and save it in HD MP4 or MP3.
+      </p>
+
+      <div class="platform-pills" id="platformPills" aria-label="Supported platforms">
+        <button type="button" class="platform-pill" data-platform="instagram">Instagram</button>
+        <button type="button" class="platform-pill" data-platform="facebook">Facebook</button>
+        <button type="button" class="platform-pill" data-platform="twitter">X (Twitter)</button>
+        <button type="button" class="platform-pill" data-platform="pinterest">Pinterest</button>
+        <button type="button" class="platform-pill" data-platform="youtube">YouTube</button>
+        <button type="button" class="platform-pill" data-platform="tiktok">TikTok</button>
+        <button type="button" class="platform-pill" data-platform="other">+1000 Sites</button>
+      </div>
+
+      <form id="fetchForm" class="search-box" novalidate>
+        <div class="input-wrap">
+          <span id="detectedBadge" class="detected-badge hidden"></span>
+          <input
+            id="urlInput"
+            type="url"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Paste Instagram, Facebook, X, Pinterest, YouTube, or TikTok link here…"
+            aria-label="Video URL"
+            required
+          />
+          <button type="button" id="clearBtn" class="icon-btn hidden" title="Clear link" aria-label="Clear link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+          <button type="button" id="pasteBtn" class="paste-btn" title="Paste from clipboard">
+            Paste
+          </button>
+        </div>
+
+        <button type="submit" id="fetchBtn" class="primary-btn">
+          <span class="btn-label">Fetch Video</span>
+          <span class="spinner hidden" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <p id="platformHint" class="platform-hint"></p>
+      <div id="alertBox" class="alert-box hidden" role="alert"></div>
+    </section>
+
+    <section id="progressCard" class="card progress-card hidden" aria-live="polite">
+      <div class="progress-header">
+        <div>
+          <span id="progressBadge" class="mini-badge">Preparing</span>
+          <h3 id="progressTitle" class="progress-title">Preparing download…</h3>
+        </div>
+        <div class="progress-actions">
+          <a id="manualSaveLink" class="save-link hidden" href="#" download>Save File</a>
+          <button type="button" id="cancelJobBtn" class="ghost-btn">Cancel</button>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+      </div>
+
+      <div class="progress-meta">
+        <span id="progressMsg">Starting…</span>
+        <span id="progressStats">0%</span>
+      </div>
+    </section>
+
+    <section id="resultCard" class="card result-card hidden">
+      <div class="video-overview">
+        <div class="thumb-wrap">
+          <img id="videoThumb" src="" alt="Video thumbnail" />
+          <div id="thumbFallback" class="thumb-fallback hidden">No Preview</div>
+          <span id="videoDuration" class="duration-badge hidden"></span>
+        </div>
+
+        <div class="video-meta">
+          <div class="meta-top">
+            <span id="videoPlatform" class="platform-tag">Platform</span>
+            <span id="videoUploader" class="uploader-name"></span>
+          </div>
+          <h2 id="videoTitle" class="video-title">Video Title</h2>
+
+          <div class="presets-section">
+            <h3 class="section-label">Quick Download</h3>
+            <div id="presetsGrid" class="presets-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="formats-drawer">
+        <button type="button" id="toggleFormatsBtn" class="drawer-toggle" aria-expanded="false">
+          <span>Show All Raw Formats</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        <div id="formatsListWrap" class="formats-list-wrap hidden">
+          <div id="formatsList" class="formats-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="historySection" class="history-section hidden">
+      <div class="history-header">
+        <h3>Recent Links</h3>
+        <button type="button" id="clearHistoryBtn" class="ghost-btn">Clear</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Powered by local <strong>yt-dlp</strong> + <strong>FFmpeg</strong>. Download only public content you have permission to save.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
